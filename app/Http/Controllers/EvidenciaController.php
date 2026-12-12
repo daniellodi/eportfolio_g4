@@ -1,19 +1,24 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use App\Models\Evidencia;
 use Illuminate\Http\Request;
 use App\Http\Requests\EvidenciaRequest;
 
 class EvidenciaController extends Controller
 {
     public function show($id) {
-        abort_unless(isset($this->evidencias[$id]), 404);
-        return view('evidencias.show', ['titulo' => 'Evidencia ' .$id, 'evidencias' => $this->evidencias, 'id' => $id]);
+        $evidencia = Evidencia::findOrFail($id);
+        return view('evidencias.show', ['titulo' => 'Evidencia ' .$id, 'evidencias' => $evidencia, 'id' => $id]);
     }
 
-    public function index() {
-        return view('evidencias.index', ['titulo' => 'Listado de evidencias', 'evidencias' => $this->evidencias]);
+    public function index(Request $request) {
+        $evidencias = Evidencia::all();
+        $estado = $request->input('estado');
+        if (isset($estado)) {
+            $evidencias = Evidencia::all()->where('estado_validacion', $estado);
+        }
+        return view('evidencias.index', ['titulo' => 'Listado de evidencias', 'evidencias' => $evidencias]);
     }
 
     public function create() {
@@ -21,8 +26,8 @@ class EvidenciaController extends Controller
     }
 
     public function edit($id) {
-        abort_unless(isset($this->evidencias[$id]), 404);
-        return view('evidencias.edit', ['titulo' => 'Modificar evidencia '.$id, 'id' => $id, 'evidencias' => $this->evidencias[$id]]);
+        $evidencia = Evidencia::findOrFail($id);
+        return view('evidencias.edit', ['titulo' => 'Modificar evidencia '.$id, 'id' => $id, 'evidencias' => $evidencia]);
     }
 
     public function store(EvidenciaRequest $request){
@@ -31,27 +36,8 @@ class EvidenciaController extends Controller
     }
 
     public function update(EvidenciaRequest $request, $id){
-        abort_unless(isset($this->evidencias[$id]), 404);
+        $evidencia = Evidencia::findOrFail($id);
         $datos = $request->validated();
         return redirect()->route('evidencias.show', ['id' => $id])->with('mensaje', 'Evidencia «'. $datos['descripcion'] .'» actualizada.');
     }
-
-    private array $evidencias = [
-        ['estudiante_id' => 1, 'tarea_id' => 1, 'url' => 'https://example.com/evidencias/1',
-        'descripcion' => 'Instalación de Laravel y desarrollo colaborativo con GitHub', 'estado_validacion' => 'validada'],
-        ['estudiante_id' => 1, 'tarea_id' => 2, 'url' => 'https://example.com/evidencias/2',
-        'descripcion' => 'Configuración del proyecto y comando propio de Artisan', 'estado_validacion' => 'validada'],
-        ['estudiante_id' => 1, 'tarea_id' => 3, 'url' => 'https://example.com/evidencias/3',
-        'descripcion' => 'Rutas con nombre, grupos y restricciones', 'estado_validacion' => 'pendiente'],
-        ['estudiante_id' => 2, 'tarea_id' => 1, 'url' => 'https://example.com/evidencias/4',
-        'descripcion' => 'Instalación de Laravel en el ePortfolio del grupo', 'estado_validacion' => 'validada'],
-        ['estudiante_id' => 2, 'tarea_id' => 2, 'url' => 'https://example.com/evidencias/5',
-        'descripcion' => 'Fichero de configuración propio', 'estado_validacion' => 'rechazada'],
-        ['estudiante_id' => 3, 'tarea_id' => 1, 'url' => 'https://example.com/evidencias/6',
-        'descripcion' => 'Pull request revisado por un compañero', 'estado_validacion' => 'asignada'],
-        ['estudiante_id' => 3, 'tarea_id' => 3, 'url' => 'https://example.com/evidencias/7',
-        'descripcion' => 'Respuesta en JSON con la configuración', 'estado_validacion' => 'pendiente'],
-        ['estudiante_id' => 4, 'tarea_id' => 2, 'url' => 'https://example.com/evidencias/8',
-        'descripcion' => 'Layout con la plantilla del grupo', 'estado_validacion' => 'validada'],
-    ];
 }
